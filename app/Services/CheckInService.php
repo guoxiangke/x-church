@@ -19,6 +19,13 @@ class CheckInService
         return ! auth()->check() && ! str_contains((string) $request->userAgent(), 'MicroMessenger');
     }
 
+    // 微信里扫签到码 / 走微信登录：不再用微信网页授权，一律去 app 落地页（2026-12-30），
+    // 只放行 app 扫码（app 原生扫码走 /api/app/check-in，App 内网页走 /sso，UA 都不是微信）
+    public static function isWechat(\Illuminate\Http\Request $request): bool
+    {
+        return str_contains((string) $request->userAgent(), 'MicroMessenger');
+    }
+
     //$service 一定是周期性的，rrule为必选项
     // 取当前这一场 event，没有、或已结束且不是当天时，按 rrule 新建
     public static function currentEvent(Service $service): Event

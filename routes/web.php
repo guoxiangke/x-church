@@ -77,6 +77,10 @@ Route::get('/unsubscribe/{contact}', function (Contact $contact) {
 
 // 1.用户访问403 跳转登录 http://oauth2client.test/user/profile
 Route::get('/auth', function () {
+    // 微信里不再走微信授权登录，去 app 落地页（见 CheckInService::isWechat）
+    if (\App\Services\CheckInService::isWechat(request())) {
+        return redirect()->away(config('services.ybzx.wechat_url'));
+    }
     return Socialite::driver('laravelpassport')->redirect();
 })->name('login');
 

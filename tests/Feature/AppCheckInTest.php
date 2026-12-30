@@ -193,7 +193,7 @@ class AppCheckInTest extends TestCase
         $this->checkIn(url('/dashboard'))->assertStatus(404);
     }
 
-    // 旧的微信网页扫码流程不受影响
+    // 已登录的网页签到（非微信 UA，如 App 内网页经 /sso 登录后）照常
     public function test_wechat_web_check_in_still_works()
     {
         $event = $this->makeEvent();
@@ -223,16 +223,34 @@ class AppCheckInTest extends TestCase
         $this->withHeader('User-Agent', $safari)->get(route('service.checkin', $event->service->hashid))
             ->assertRedirect('https://app.51chat.net');
         $this->assertSame($count, Event::count());
-        // 微信里的 /s/ 照旧跳到这一场的 /e/
-        $this->withHeader('User-Agent', $wechat)->get(route('service.checkin', $event->service->hashid))
-            ->assertRedirect(route('event.checkin', $event->hashid));
-
-        // 微信里照旧去登录（走微信授权）
-        $this->withHeader('User-Agent', $wechat)->get(route('event.checkin', $event->hashid))
-            ->assertRedirect(route('login'));
         // 别的要登录的页面不受影响
         $this->withHeader('User-Agent', $safari)->get('/dashboard')
             ->assertRedirect(route('login'));
+    }
+
+    // 微信里扫码 / 微信登录：一律去 app 落地页，不生成新的一场，已登录的也不签到
+    public function test_wechat_goes_to_app_landing()
+    {
+        $event = $this->makeEvent();
+        $wechat = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.50(0x1800322d) NetType/WIFI Language/zh_CN';
+        $landing = 'https://app.51chat.net/t/lcc';
+
+        $count = Event::count();
+        $this->withHeader('User-Agent', $wechat)->get(route('service.checkin', $event->service->hashid))
+            ->assertRedirect($landing);
+        $this->assertSame($count, Event::count());
+
+        $this->withHeader('User-Agent', $wechat)->get(route('event.checkin', $event->hashid))
+            ->assertRedirect($landing);
+        $this->withHeader('User-Agent', $wechat)->get(route('login'))
+            ->assertRedirect($landing);
+        $this->withHeader('User-Agent', $wechat)->get('/dashboard')
+            ->assertRedirect($landing);
+
+        $user = User::factory()->create();
+        $this->actingAs($user)->withHeader('User-Agent', $wechat)->get(route('event.checkin', $event->hashid))
+            ->assertRedirect($landing);
+        $this->assertNull(EventEnroll::firstWhere(['user_id' => $user->id, 'event_id' => $event->id]));
     }
 
     public function test_well_known_files_for_app_links()
