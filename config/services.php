@@ -51,7 +51,7 @@ return [
         // 不在微信里打开签到码时跳去的 app 下载页
         'download_url' => env('YBZX_DOWNLOAD_URL', 'https://app.51chat.net'),
         // 微信里扫签到码 / 微信登录时跳去的 app 落地页（只放行 app 扫码）
-        'wechat_url' => env('YBZX_WECHAT_URL', 'https://app.51chat.net/t/lcc'),
+        'wechat_url' => env('YBZX_WECHAT_URL', 'https://app.51chat.net/t/lcc?f=checkin'),
     ],
 
     'laravelpassport' => [

@@ -233,7 +233,7 @@ class AppCheckInTest extends TestCase
     {
         $event = $this->makeEvent();
         $wechat = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.50(0x1800322d) NetType/WIFI Language/zh_CN';
-        $landing = 'https://app.51chat.net/t/lcc';
+        $landing = 'https://app.51chat.net/t/lcc?f=checkin';
 
         $count = Event::count();
         $this->withHeader('User-Agent', $wechat)->get(route('service.checkin', $event->service->hashid))
