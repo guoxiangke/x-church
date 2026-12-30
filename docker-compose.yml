@@ -38,10 +38,9 @@ services:
     restart: always
     links:
       - "db"
+      - redis
     depends_on:
       - app
-    links:
-      - redis
     volumes:
       - ./:/var/www/html
     environment:
@@ -51,10 +50,9 @@ services:
     restart: always
     links:
       - "db"
+      - redis
     depends_on:
       - app
-    links:
-      - redis
     volumes:
       - ./:/var/www/html
     environment:
