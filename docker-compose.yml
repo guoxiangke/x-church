@@ -1,4 +1,6 @@
-version: '3'
+# 只跑 app + db（2026-12-30）：queue（Horizon）、scheduler 没在用（schedule() 为空，
+# 只有手动的 send:prayemail 会往队列丢任务），redis 只给队列用，都去掉了。
+# 以后要用队列/定时任务，从 git 历史里把这三个服务加回来。
 volumes:
   db_data:
 services:
@@ -29,31 +31,3 @@ services:
     environment:
       MYSQL_DATABASE: laravel
       MYSQL_ROOT_PASSWORD: root
-  redis:
-    image: redis:latest
-    restart: always
-
-  scheduler:
-    image: guoxiangke/xchurch
-    restart: always
-    links:
-      - "db"
-      - redis
-    depends_on:
-      - app
-    volumes:
-      - ./:/var/www/html
-    environment:
-      CONTAINER_ROLE: scheduler
-  queue:
-    image: guoxiangke/xchurch
-    restart: always
-    links:
-      - "db"
-      - redis
-    depends_on:
-      - app
-    volumes:
-      - ./:/var/www/html
-    environment:
-      CONTAINER_ROLE: queue
